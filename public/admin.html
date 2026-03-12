@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<title>Admin CMS</title>
+<style>
+body{font-family:Arial;padding:40px;background:#111;color:#fff}
+input,textarea{width:100%;padding:10px;margin:10px 0}
+button{padding:10px 20px;background:#00b894;border:none;color:white}
+</style>
+</head>
+<body>
+<h1>StudyHub Admin CMS</h1>
+<label>Password</label>
+<input type="password" id="pass"/>
+<button onclick="login()">Login</button>
+
+<div id="panel" style="display:none">
+<h2>Edit Content</h2>
+<label>Site Title</label>
+<input id="siteTitle"/>
+<label>Hero Title</label>
+<input id="heroTitle"/>
+<label>Hero Text</label>
+<textarea id="heroText"></textarea>
+<label>Email</label>
+<input id="contactEmail"/>
+<button onclick="save()">Save</button>
+</div>
+
+<script>
+let password="Kidorkar1234*";
+
+async function login(){
+ if(document.getElementById('pass').value===password){
+   document.getElementById('panel').style.display="block";
+   load();
+ }
+}
+
+async function load(){
+ let res=await fetch('/content.json');
+ let data=await res.json();
+ Object.keys(data).forEach(k=>{
+   if(document.getElementById(k))
+     document.getElementById(k).value=data[k];
+ })
+}
+
+function save(){
+ let data={
+   siteTitle:siteTitle.value,
+   heroTitle:heroTitle.value,
+   heroText:heroText.value,
+   contactEmail:contactEmail.value
+ };
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="content.json";
+ a.click();
+ alert("Download the new content.json and replace it in /public then push to GitHub.");
+}
+</script>
+</body>
+</html>
